@@ -2,7 +2,7 @@ import Foundation
 import MCP
 
 /// MCP Server for controlling Claude Desktop
-actor CheClaudeDesktopMCPServer {
+class CheClaudeDesktopMCPServer {
     private let server: Server
     private let transport: StdioTransport
     private let controller: ClaudeDesktopController
@@ -198,6 +198,7 @@ actor CheClaudeDesktopMCPServer {
 
     func run() async throws {
         try await server.start(transport: transport)
+        await server.waitUntilCompleted()
     }
 }
 
