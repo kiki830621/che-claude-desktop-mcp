@@ -27,22 +27,27 @@ This MCP server allows one Claude instance (e.g., Claude Code) to control anothe
 
 - macOS 13.0+
 - Claude Desktop installed
-- Accessibility permissions for terminal/Claude Code
+- Xcode Command Line Tools (for building)
 
 ## Installation
 
+### 1. Clone and Build
+
 ```bash
-# Build
+# Clone the repository
+git clone https://github.com/kiki830621/che-claude-desktop-mcp.git
 cd che-claude-desktop-mcp
+
+# Build release version
 swift build -c release
 
-# Binary location
-.build/release/CheClaudeDesktopMCP
+# Verify the binary exists
+ls -la .build/release/CheClaudeDesktopMCP
 ```
 
-## Claude Desktop Configuration
+### 2. Configure Claude Desktop
 
-Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
+Edit `~/Library/Application Support/Claude/claude_desktop_config.json`:
 
 ```json
 {
@@ -54,28 +59,72 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
 }
 ```
 
-## Permissions
+Replace `/path/to/` with your actual path.
 
-First time use requires granting accessibility permissions:
-1. System Settings → Privacy & Security → Accessibility
-2. Add your terminal app or Claude Code
+### 3. Grant Accessibility Permissions
 
-## Example Usage
+**This step is required for the MCP to control Claude Desktop.**
+
+1. Open System Settings:
+   ```bash
+   open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+   ```
+
+2. Click the 🔒 lock icon and enter your password
+
+3. Click **+** button
+
+4. Press `Cmd+Shift+G` and paste the path to the binary:
+   ```
+   /path/to/che-claude-desktop-mcp/.build/release/CheClaudeDesktopMCP
+   ```
+
+5. Select `CheClaudeDesktopMCP` and ensure the toggle is **ON** ✅
+
+6. Also add **Claude.app** from `/Applications/Claude.app` if not already added
+
+### 4. Restart Claude Desktop
+
+```bash
+osascript -e 'quit app "Claude"' && sleep 2 && open -a "Claude"
+```
+
+## Usage Examples
+
+In Claude Desktop, you can now use commands like:
 
 ```
 "Check if Claude Desktop is running"
-"Send this message to Claude Desktop: Hello from the other Claude!"
+"Get Claude Desktop window info"
 "Start a new conversation in Claude Desktop"
+"Send 'Hello from MCP!' to Claude Desktop"
 "Take a screenshot of Claude Desktop"
 ```
 
-## Security Notes
+## Troubleshooting
 
-- Uses AppleScript and System Events for automation
-- Requires Accessibility permissions
-- Only controls local Claude Desktop app
-- No network access or API keys needed
+### "Server disconnected" error
+- Make sure the binary was built successfully
+- Check that `waitUntilCompleted()` is in the `run()` method
+
+### "不允許輔助取用" (Accessibility not allowed)
+- Add the MCP binary to System Settings → Privacy & Security → Accessibility
+- Restart Claude Desktop after adding permissions
+
+### Commands timing out
+- Ensure Claude Desktop is running and visible
+- Check that both Claude.app and CheClaudeDesktopMCP have Accessibility permissions
+
+## Technical Details
+
+- Built with Swift and [MCP Swift SDK](https://github.com/modelcontextprotocol/swift-sdk) v0.10.0
+- Uses `NSAppleScript` and System Events for automation
+- Runs as stdio transport MCP server
 
 ## License
 
 MIT
+
+## Author
+
+Created by Che Cheng ([@kiki830621](https://github.com/kiki830621))
