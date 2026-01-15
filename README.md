@@ -64,7 +64,10 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json`:
 #### Option B: For Claude Code (CLI)
 
 ```bash
-# Copy to ~/bin and register (user scope = available in all projects)
+# Copy to ~/bin and add to Claude Code
+# --scope user    : available across all projects (stored in ~/.claude.json)
+# --transport stdio: local binary execution via stdin/stdout
+# --              : separator between claude options and the command
 mkdir -p ~/bin
 cp .build/release/CheClaudeDesktopMCP ~/bin/
 claude mcp add --scope user --transport stdio che-claude-desktop-mcp -- ~/bin/CheClaudeDesktopMCP
