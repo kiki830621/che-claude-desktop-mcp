@@ -45,7 +45,9 @@ swift build -c release
 ls -la .build/release/CheClaudeDesktopMCP
 ```
 
-### 2. Configure Claude Desktop
+### 2. Configure (Choose One)
+
+#### Option A: For Claude Desktop
 
 Edit `~/Library/Application Support/Claude/claude_desktop_config.json`:
 
@@ -59,7 +61,16 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json`:
 }
 ```
 
-Replace `/path/to/` with your actual path.
+#### Option B: For Claude Code (CLI)
+
+```bash
+# Copy to ~/bin and register (user scope = available in all projects)
+mkdir -p ~/bin
+cp .build/release/CheClaudeDesktopMCP ~/bin/
+claude mcp add --scope user --transport stdio che-claude-desktop-mcp -- ~/bin/CheClaudeDesktopMCP
+```
+
+> **💡 Tip:** Always install the binary to a local directory like `~/bin/`. Avoid placing it in cloud-synced folders (Dropbox, iCloud, OneDrive) as file sync operations can cause MCP connection timeouts.
 
 ### 3. Grant Accessibility Permissions
 
@@ -72,33 +83,46 @@ Replace `/path/to/` with your actual path.
 
 2. Click the 🔒 lock icon and enter your password
 
-3. Click **+** button
+3. Click **+** button and add these apps:
 
-4. Press `Cmd+Shift+G` and paste the path to the binary:
-   ```
-   /path/to/che-claude-desktop-mcp/.build/release/CheClaudeDesktopMCP
-   ```
+   | App | Path |
+   |-----|------|
+   | **CheClaudeDesktopMCP** | `/path/to/che-claude-desktop-mcp/.build/release/CheClaudeDesktopMCP` |
+   | **Claude.app** | `/Applications/Claude.app` |
+   | **Terminal** (if using Claude Code) | `/Applications/Utilities/Terminal.app` |
+   | **iTerm** (if using iTerm) | `/Applications/iTerm.app` |
 
-5. Select `CheClaudeDesktopMCP` and ensure the toggle is **ON** ✅
+   > **Tip**: Press `Cmd+Shift+G` in the file picker to paste paths directly.
 
-6. Also add **Claude.app** from `/Applications/Claude.app` if not already added
+4. Ensure all toggles are **ON** ✅
 
-### 4. Restart Claude Desktop
+### 4. Restart
 
+For Claude Desktop:
 ```bash
 osascript -e 'quit app "Claude"' && sleep 2 && open -a "Claude"
 ```
 
+For Claude Code:
+```bash
+# Start a new Claude Code session
+claude
+```
+
 ## Usage Examples
 
-In Claude Desktop, you can now use commands like:
-
+### In Claude Desktop
 ```
 "Check if Claude Desktop is running"
-"Get Claude Desktop window info"
 "Start a new conversation in Claude Desktop"
-"Send 'Hello from MCP!' to Claude Desktop"
-"Take a screenshot of Claude Desktop"
+"Send 'Hello!' to Claude Desktop"
+```
+
+### In Claude Code
+```
+"Use claude_is_running to check Claude Desktop status"
+"Use claude_new_conversation to open a new chat"
+"Use claude_send_long_message to send 'Hello from Claude Code!'"
 ```
 
 ## Troubleshooting
@@ -109,11 +133,16 @@ In Claude Desktop, you can now use commands like:
 
 ### "不允許輔助取用" (Accessibility not allowed)
 - Add the MCP binary to System Settings → Privacy & Security → Accessibility
-- Restart Claude Desktop after adding permissions
+- Also add your terminal app (Terminal.app or iTerm) if using Claude Code
+- Restart after adding permissions
 
 ### Commands timing out
 - Ensure Claude Desktop is running and visible
-- Check that both Claude.app and CheClaudeDesktopMCP have Accessibility permissions
+- Check that all required apps have Accessibility permissions
+
+### Claude Code doesn't see the tools
+- Verify `~/.claude/settings.json` has the correct path
+- Start a new Claude Code session after configuration changes
 
 ## Technical Details
 
