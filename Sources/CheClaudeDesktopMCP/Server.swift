@@ -1,16 +1,14 @@
 import Foundation
-import MCP
+import CheMCPKit
 
 /// MCP Server for controlling Claude Desktop
-class CheClaudeDesktopMCPServer {
+final class CheClaudeDesktopMCPServer: Sendable {
     private let server: Server
-    private let transport: StdioTransport
     private let controller: ClaudeDesktopController
     private let tools: [Tool]
 
     init() async throws {
         self.controller = ClaudeDesktopController()
-        self.transport = StdioTransport()
         self.server = Server(
             name: "che-claude-desktop-mcp",
             version: "0.1.0",
@@ -117,12 +115,12 @@ class CheClaudeDesktopMCPServer {
 
     private func registerHandlers() async {
         // Register ListTools handler
-        await server.withMethodHandler(ListTools.self) { [tools] _ in
+        await server.setHandler(for: ListTools.self) { [tools] _, _ in
             ListTools.Result(tools: tools)
         }
 
         // Register CallTool handler
-        await server.withMethodHandler(CallTool.self) { [weak self] params in
+        await server.setHandler(for: CallTool.self) { [weak self] params, _ in
             guard let self = self else {
                 return CallTool.Result(content: [.text("Server unavailable")], isError: true)
             }
@@ -196,9 +194,9 @@ class CheClaudeDesktopMCPServer {
         }
     }
 
-    func run() async throws {
-        try await server.start(transport: transport)
-        await server.waitUntilCompleted()
+    /// Serves standard input and output until the input ends, and then ends the process.
+    func run() async -> Never {
+        await StdioServer.run(server)
     }
 }
 
