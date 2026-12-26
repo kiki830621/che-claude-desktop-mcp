@@ -25,7 +25,7 @@ This MCP server allows one Claude instance (e.g., Claude Code) to control anothe
 
 ## Requirements
 
-- macOS 13.0+
+- macOS 15.0+
 - Claude Desktop installed
 - Xcode Command Line Tools (for building)
 
@@ -149,7 +149,7 @@ claude
 
 ## Technical Details
 
-- Built with Swift and [MCP Swift SDK](https://github.com/modelcontextprotocol/swift-sdk) v0.10.0
+- Built with Swift and [MCP Swift SDK](https://github.com/modelcontextprotocol/swift-sdk) 1.x
 - Uses `NSAppleScript` and System Events for automation
 - Runs as stdio transport MCP server
 
